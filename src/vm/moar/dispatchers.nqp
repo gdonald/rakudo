@@ -1470,11 +1470,11 @@ nqp::register('raku-meth-call-resolved',
         $capture := nqp::syscall('dispatcher-drop-n-args', $capture, 1, 2);
         my $method := nqp::captureposarg($capture, 0);
 
-        # Need at least a type guard on the callee, if it's not constant.
+        # Need at least a type guard on the callee. A constant callee needs
+        # one too, since wrap changes its type by mixing in Wrapped.
         my int $code-constant :=
           nqp::syscall('dispatcher-is-arg-literal', $capture, 0);
-        nqp::guard('type', nqp::track('arg', $capture, 0))
-          unless $code-constant;
+        nqp::guard('type', nqp::track('arg', $capture, 0));
 
         # Looks like a sub, set appropriate delegator
         if nqp::istype($method, Routine) {
