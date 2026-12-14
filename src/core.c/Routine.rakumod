@@ -185,6 +185,10 @@ my class Routine { # declared in BOOTSTRAP
             self does Wrapped;
             nqp::bindattr(self, self.WHAT, '$!wrapper-type', self.WHAT);
             self.ADD-WRAPPER($orig);
+
+            # Call sites that already dispatched to this routine hold it as
+            # a constant and do not see the type change, so drop them.
+            nqp::syscall('dispatcher-invalidate');
         }
         self.ADD-WRAPPER(&wrapper);
 
